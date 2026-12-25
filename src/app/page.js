@@ -1,16 +1,15 @@
 import EventCard from "@/components/EventCard";
 import ExploreBtn from "@/components/ExploreBtn";
-import { events } from "@/lib/constants";
-import React from "react";
+import { cacheLife } from "next/cache";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
-const page = async() => {
+const Page = async () => {
+  "use cache";
+  cacheLife("hours");
 
-  const response = await fetch("http://localhost:3000/api/events" )
-
-  const {events} = await response.json()
-
+  const response = await fetch(`${BASE_URL}/api/events`);
+  const { events } = await response.json();
 
   return (
     <section>
@@ -23,19 +22,21 @@ const page = async() => {
 
       <ExploreBtn />
 
-      <div className="mt-20">
+      <div id="events" className="mt-20">
         <h3>Featured Events</h3>
 
         <ul className="events list-none mt-7">
-          {events && events.length > 0 && events.map((event) => (
-            <li key={event.title}>
-              <EventCard {...event} />
-            </li>
-          ))}
+          {events &&
+            events.length > 0 &&
+            events.map((event) => (
+              <li key={event.title}>
+                <EventCard {...event} />
+              </li>
+            ))}
         </ul>
       </div>
     </section>
   );
 };
 
-export default page;
+export default Page;

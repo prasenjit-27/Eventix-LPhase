@@ -5,6 +5,9 @@ import Link from "next/link";
 import posthog from "posthog-js";
 
 const EventCard = ({ title, image, slug, location, date, time }) => {
+  const imageSrc =
+    typeof image === "string" && image.trim().length > 0 ? image.trim() : null;
+
   return (
     <Link
       href={`/event/${slug}`}
@@ -17,36 +20,52 @@ const EventCard = ({ title, image, slug, location, date, time }) => {
         })
       }
     >
-      <Image
-        src={image}
-        alt={title}
-        width={410}
-        height={300}
-        className="poster"
-      />
+      {imageSrc ? (
+        <Image
+          src={imageSrc}
+          alt={title}
+          width={410}
+          height={300}
+          className="poster"
+        />
+      ) : (
+        <div className="poster bg-dark-100" aria-label={title} />
+      )}
 
-      <div className="flex flex-row">
+      <div className="flex flex-row gap-2 items-center">
         <Image
           src="/icons/pin.svg"
           alt="location"
-          width={14}
-          height={14}
-        ></Image>
+          width={16}
+          height={18}
+          className="h-3.5 w-auto shrink-0"
+        />
 
-        <p className="pl-2">{location}</p>
+        <p>{location}</p>
       </div>
 
       <p className="title">{title}</p>
 
       <div className="datetime">
-
-        <div>
-          <Image src={"icons/calendar.svg"} alt="date" width={14} height={14}></Image>
+        <div className="items-center">
+          <Image
+            src="/icons/calendar.svg"
+            alt="date"
+            width={18}
+            height={18}
+            className="h-3.5 w-auto shrink-0"
+          />
 
           <p>{date}</p>
         </div>
-        <div>
-          <Image src={"icons/clock.svg"} alt="time" width={14} height={14}></Image>
+        <div className="items-center">
+          <Image
+            src="/icons/clock.svg"
+            alt="time"
+            width={16}
+            height={16}
+            className="h-3.5 w-auto shrink-0"
+          />
 
           <p>{time}</p>
         </div>

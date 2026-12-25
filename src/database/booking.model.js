@@ -24,6 +24,12 @@ const bookingSchema = new mongoose.Schema(
 );
 
 bookingSchema.index({ eventId: 1 });
+bookingSchema.index({ eventId: 1, createdAt: -1 });
+bookingSchema.index({ email: 1 });
+bookingSchema.index(
+  { eventId: 1, email: 1 },
+  { unique: true, name: "uniq_event_email" },
+);
 
 bookingSchema.pre("save", async function () {
   // Reject bookings that reference an event not present in the database.

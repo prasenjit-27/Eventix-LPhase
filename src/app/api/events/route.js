@@ -2,7 +2,7 @@ import connectToDatabase from "@/lib/mongodb";
 import { NextResponse } from "next/server";
 
 import Event from "@/database/event.model.js";
-import { v2 } from "cloudinary";
+import { v2 as cloudinary } from "cloudinary";
 
 export async function POST(req) {
   try {
@@ -15,7 +15,10 @@ export async function POST(req) {
     try {
       event = Object.fromEntries(formData.entries());
     } catch (e) {
-      return NextResponse.json({ message: "Invalid json format" });
+      return NextResponse.json(
+        { message: "Invalid json format" },
+        { status: 400 },
+      );
     }
 
     const file = formData.get("image");
@@ -26,6 +29,11 @@ export async function POST(req) {
         { status: 400 },
       );
     }
+
+    const rawTags = formData.get("tags");
+    const rawAgenda = formData.get("agenda");
+    const tags = typeof rawTags === "string" ? JSON.parse(rawTags) : [];
+    const agenda = typeof rawAgenda === "string" ? JSON.parse(rawAgenda) : [];
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
@@ -47,36 +55,47 @@ export async function POST(req) {
 
     event.image = uploadResult.secure_url;
 
-    const createdEvent = await Event.create(event);
-
-    return NextResponse.json({
-      message: "Event created successfully",
-      event: createdEvent,
+    const createdEvent = await Event.create({
+      ...event,
+      tags,
+      agenda,
     });
+
+    return NextResponse.json(
+      {
+        message: "Event created successfully",
+        event: createdEvent,
+      },
+      { status: 201 },
+    );
   } catch (e) {
-    console.log(e);
+    console.error(e);
 
-    return NextResponse.json({
-      message: "Event Creation Failed!",
-    });
+    return NextResponse.json(
+      {
+        message: "Event Creation Failed!",
+        error: e instanceof Error ? e.message : "Unknown",
+      },
+      { status: 500 },
+    );
   }
 }
 
-
-export async function GET(){
-
-  try{
-
+export async function GET() {
+  try {
     await connectToDatabase();
 
-    const events = await Event.find().sort({createdAt : -1});
+    const events = await Event.find().sort({ createdAt: -1 });
 
-    return NextResponse.json({message : "Event fetched Successfully", events})
-
-
-  }catch(e){
-
-    return NextResponse.json({message : "Event fetched failed", error : e.message}, {status : 500})
+    return NextResponse.json(
+      { message: "Event fetched Successfully", events },
+      { status: 200 },
+    );
+  } catch (e) {
+    return NextResponse.json(
+      { message: "Event fetched failed", error: e.message },
+      { status: 500 },
+    );
   }
 }
 
