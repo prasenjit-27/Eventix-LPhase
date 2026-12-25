@@ -1,9 +1,22 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import posthog from "posthog-js";
 
 const EventCard = ({ title, image, slug, location, date, time }) => {
   return (
-    <Link href={`/events/${slug}`} id="event-card">
+    <Link
+      href={`/events/${slug}`}
+      id="event-card"
+      onClick={() =>
+        posthog.capture("event_card_clicked", {
+          event_slug: slug,
+          event_title: title,
+          event_location: location,
+        })
+      }
+    >
       <Image
         src={image}
         alt={title}
