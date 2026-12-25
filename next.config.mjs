@@ -7,6 +7,15 @@ const assetHost = apiHost.replace(".i.posthog.com", "-assets.i.posthog.com");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   /* config options here */
+
+  images: {
+    remotePatterns : [
+      {
+        protocol:"https",
+        hostname: "res.cloudinary.com"
+      }
+    ]
+  },
   cacheComponents: true,
   partialPrefetching: true,
   async rewrites() {

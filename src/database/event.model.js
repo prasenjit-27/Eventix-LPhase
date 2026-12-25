@@ -25,7 +25,9 @@ function normalizeDate(value) {
   const isoDate = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(value);
   if (isoDate) {
     const [, year, month, day] = isoDate;
-    const parsedDate = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+    const parsedDate = new Date(
+      Date.UTC(Number(year), Number(month) - 1, Number(day)),
+    );
     if (
       parsedDate.getUTCFullYear() !== Number(year) ||
       parsedDate.getUTCMonth() !== Number(month) - 1 ||
@@ -48,7 +50,9 @@ function normalizeDate(value) {
 function normalizeClockTime(value) {
   const match = value.match(/^(\d{1,2})(?::([0-5]\d))?\s*(AM|PM)?$/i);
   if (!match) {
-    throw new Error("Event time must be a clock time such as 9:00 AM or 14:00.");
+    throw new Error(
+      "Event time must be a clock time such as 9:00 AM or 14:00.",
+    );
   }
 
   let hour = Number(match[1]);
@@ -70,7 +74,9 @@ function normalizeClockTime(value) {
 function normalizeTime(value) {
   const times = value.split(/\s*(?:-|–|to)\s*/i);
   if (times.length < 1 || times.length > 2 || times.some((time) => !time)) {
-    throw new Error("Event time must contain one clock time or a start-end range.");
+    throw new Error(
+      "Event time must contain one clock time or a start-end range.",
+    );
   }
 
   // Store times in 24-hour HH:mm format, with ranges separated by a hyphen.
@@ -134,7 +140,9 @@ eventSchema.pre("save", function () {
     // Keep existing slugs stable unless the title itself changes.
     const slug = slugify(this.title);
     if (!slug) {
-      throw new Error("Event title must contain letters or numbers to generate a slug.");
+      throw new Error(
+        "Event title must contain letters or numbers to generate a slug.",
+      );
     }
     this.slug = slug;
   }
@@ -148,7 +156,6 @@ eventSchema.pre("save", function () {
   }
 });
 
-const Event =
-  mongoose.models.Event || mongoose.model("Event", eventSchema);
+const Event = mongoose.models.Event || mongoose.model("Event", eventSchema);
 
 export default Event;

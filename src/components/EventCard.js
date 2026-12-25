@@ -7,7 +7,7 @@ import posthog from "posthog-js";
 const EventCard = ({ title, image, slug, location, date, time }) => {
   return (
     <Link
-      href={`/events/${slug}`}
+      href={`/event/${slug}`}
       id="event-card"
       onClick={() =>
         posthog.capture("event_card_clicked", {
